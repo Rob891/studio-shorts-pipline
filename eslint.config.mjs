@@ -11,6 +11,9 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "voice-service/.venv/**",
+    "voice-service/output/**",
+    "**/__pycache__/**",
     "next-env.d.ts",
   ]),
 ]);

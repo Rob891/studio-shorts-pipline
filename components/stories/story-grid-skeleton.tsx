@@ -1,0 +1,3 @@
+export function StoryGridSkeleton() {
+  return <div className="grid gap-4 lg:grid-cols-2" aria-label="Generating five story ideas" aria-busy="true">{Array.from({ length: 5 }, (_, index) => <div key={index} className="h-[520px] animate-pulse rounded-2xl border border-white/[0.07] bg-[#0d0e13] p-5"><div className="h-6 w-24 rounded-full bg-white/[0.05]" /><div className="mt-6 h-5 w-2/3 rounded bg-white/[0.06]" /><div className="mt-5 h-24 rounded-xl bg-white/[0.04]" /><div className="mt-6 space-y-3">{Array.from({ length: 7 }, (_, row) => <div key={row} className="h-3 rounded bg-white/[0.035]" style={{ width: `${94 - (row % 3) * 11}%` }} />)}</div><div className="mt-8 h-10 rounded-lg bg-white/[0.05]" /></div>)}</div>;
+}

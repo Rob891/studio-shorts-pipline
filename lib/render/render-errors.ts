@@ -1,0 +1,1 @@
+export class RenderError extends Error { constructor(message: string, public readonly code: "INVALID_REQUEST" | "NOT_READY" | "MISSING_MEDIA" | "DUPLICATE" | "NOT_FOUND" | "ACTIVE_JOB" | "RENDER_FAILED" | "VALIDATION_FAILED" | "STORAGE_FAILED") { super(message); } }

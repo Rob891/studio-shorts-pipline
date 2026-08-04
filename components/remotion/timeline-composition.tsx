@@ -1,0 +1,21 @@
+import { AbsoluteFill, Audio, Html5Video, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+
+import type { RenderCompositionProps } from "@/lib/schemas/render-composition-props";
+
+export type TimelineCompositionProps = RenderCompositionProps;
+
+export function TimelineComposition({ timeline, projectClips, narrationUrl, mediaBaseUrl }: TimelineCompositionProps) {
+  const frame = useCurrentFrame(); const { fps } = useVideoConfig(); const time = frame / fps;
+  const caption = timeline.captionStyle.enabled ? timeline.captions.find((item) => time >= item.startTimeSeconds && time < item.endTimeSeconds) : undefined;
+  const activeWordIndex = caption?.words.findIndex((word) => time >= word.startTimeSeconds && time < word.endTimeSeconds) ?? -1;
+  const visibleWordStart = activeWordIndex < 0 ? 0 : Math.floor(activeWordIndex / timeline.captionStyle.maximumWords) * timeline.captionStyle.maximumWords;
+  const visibleWords = caption?.words.slice(visibleWordStart, visibleWordStart + timeline.captionStyle.maximumWords) ?? [];
+  return <AbsoluteFill style={{ backgroundColor: "#050507", color: "white", fontFamily: "system-ui, sans-serif", overflow: "hidden" }}>
+    {timeline.clips.map((segment) => { const clip = projectClips.find((item) => item.id === segment.projectClipId); if (!clip) return <Sequence key={segment.id} from={Math.round(segment.startTimeSeconds * fps)} durationInFrames={Math.max(1, Math.round(segment.durationSeconds * fps))}><AbsoluteFill style={{ backgroundColor: "#18181b", alignItems: "center", justifyContent: "center", fontSize: 44 }}>Missing media</AbsoluteFill></Sequence>;
+      const startFrame = Math.round(segment.startTimeSeconds * fps); const durationFrames = Math.max(1, Math.round(segment.durationSeconds * fps)); const localFrame = frame - startFrame; const transitionFrames = Math.round(segment.transitionDurationSeconds * fps); let opacity = 1;
+      if (segment.transition !== "cut" && transitionFrames > 0) opacity = Math.min(interpolate(localFrame, [0, transitionFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), interpolate(localFrame, [durationFrames - transitionFrames, durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+      return <Sequence key={segment.id} from={startFrame} durationInFrames={durationFrames} premountFor={Math.min(startFrame, fps * 2)}><AbsoluteFill style={{ opacity, backgroundColor: segment.transition === "fade-black" ? "black" : undefined }}><Html5Video src={`${mediaBaseUrl}/api/clips/file/${encodeURIComponent(clip.projectId)}/${encodeURIComponent(clip.filename)}`} trimBefore={Math.round(segment.sourceStartSeconds * fps)} trimAfter={Math.max(Math.round(segment.sourceEndSeconds * fps), Math.round(segment.sourceStartSeconds * fps) + 1)} muted={segment.muted} volume={segment.muted ? 0 : 0.25} pauseWhenBuffering preload="auto" style={{ width: "100%", height: "100%", objectFit: segment.fit, transform: `translate(${segment.positionX}%, ${segment.positionY}%) scale(${segment.scale})` }} /></AbsoluteFill></Sequence>; })}
+    <Audio src={`${mediaBaseUrl}${narrationUrl}`} volume={1} pauseWhenBuffering preload="auto" />
+    {caption && <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-start", alignItems: timeline.captionStyle.textAlign === "left" ? "flex-start" : timeline.captionStyle.textAlign === "right" ? "flex-end" : "center", padding: "0 70px" }}><div style={{ marginTop: `${timeline.captionStyle.verticalPosition}%`, maxWidth: 930, padding: timeline.captionStyle.backgroundVisible ? "18px 26px" : 0, borderRadius: 18, background: timeline.captionStyle.backgroundVisible ? "rgba(0,0,0,.68)" : "transparent", fontSize: timeline.captionStyle.fontSize, fontWeight: timeline.captionStyle.fontWeight, lineHeight: 1.08, textAlign: timeline.captionStyle.textAlign, textTransform: timeline.captionStyle.textTransform, textShadow: timeline.captionStyle.shadowVisible ? "0 4px 12px rgba(0,0,0,.9)" : "none" }}>{visibleWords.map((word, index) => { const active = timeline.captionStyle.highlightMode === "current-word" && time >= word.startTimeSeconds && time < word.endTimeSeconds; return <span key={word.id} style={{ color: active ? "#facc15" : "white" }}>{index ? " " : ""}{word.text}</span>; })}</div></AbsoluteFill>}
+  </AbsoluteFill>;
+}

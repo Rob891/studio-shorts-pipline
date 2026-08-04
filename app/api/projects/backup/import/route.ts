@@ -1,0 +1,2 @@
+import { importProjectBackup } from "@/lib/projects/project-backup-import"; import { projectErrorResponse } from "@/lib/projects/project-route-utils";
+export const runtime = "nodejs"; export async function POST(request: Request) { try { const form = await request.formData(); const file = form.get("file"); if (!(file instanceof File)) return Response.json({ error: { code: "INVALID", message: "Choose a ZIP backup to import." } }, { status: 422 }); return Response.json(await importProjectBackup(file), { status: 201 }); } catch (error) { return projectErrorResponse(error); } }

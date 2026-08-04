@@ -1,0 +1,2 @@
+import type { YouTubeUploadJob } from "@/lib/schemas/youtube";
+export function recoverInterruptedUploadJobs(jobs: YouTubeUploadJob[], now = new Date().toISOString()) { return jobs.map((job) => ["queued", "authenticating", "uploading", "processing"].includes(job.status) ? { ...job, status: "failed" as const, progress: null, updatedAt: now, errorCode: "INTERRUPTED", errorMessage: "The upload was interrupted when the local server stopped. Retry it manually.", retryable: true } : job); }

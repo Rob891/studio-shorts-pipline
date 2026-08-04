@@ -1,0 +1,46 @@
+import type { FamousPerson } from "@/lib/schemas/famous-person";
+import type { StoryIdea } from "@/lib/schemas/story-idea";
+import type { GeneratedScript } from "@/lib/schemas/generated-script";
+import type { GeneratedNarration, VoiceSettings } from "@/lib/schemas/generated-narration";
+import type { ProjectClip } from "@/lib/schemas/project-clip";
+import type { DraftTimeline } from "@/lib/schemas/draft-timeline";
+import type { RenderJobSummary } from "@/lib/schemas/render-job";
+import type { ExportPresetId, ProjectThumbnail } from "@/lib/schemas/project-management";
+
+export type ProjectStatus = "created" | "people-generated" | "person-selected" | "stories-generated" | "story-selected" | "script-generated" | "script-saved" | "voice-generated" | "clips-added" | "timeline-generated" | "timeline-saved" | "render-completed";
+
+export type ViralStoryProject = {
+  id: string;
+  name: string;
+  originalPrompt: string;
+  people: FamousPerson[];
+  selectedPerson: FamousPerson | null;
+  peopleGeneratedAt: string | null;
+  peopleSource: "mock" | "gemini" | null;
+  stories: StoryIdea[];
+  selectedStory: StoryIdea | null;
+  storiesGeneratedAt: string | null;
+  storiesSource: "mock" | "gemini" | null;
+  script: GeneratedScript | null;
+  scriptDraft: string | null;
+  scriptGeneratedAt: string | null;
+  narration: GeneratedNarration | null;
+  voiceSettings: VoiceSettings;
+  narrationGeneratedAt: string | null;
+  clips: ProjectClip[];
+  clipsUpdatedAt: string | null;
+  draftTimeline: DraftTimeline | null;
+  draftTimelineSavedAt: string | null;
+  renderJobs: RenderJobSummary[];
+  lastCompletedRenderId: string | null;
+  rendersUpdatedAt: string | null;
+  preferredExportPresetId: ExportPresetId;
+  thumbnail: ProjectThumbnail | null;
+  thumbnailGeneratedAt: string | null;
+  storageUsageCachedAt: string | null;
+  backupFormatVersion: 1;
+  status: ProjectStatus;
+  currentStep: number;
+  createdAt: string;
+  updatedAt: string;
+};
